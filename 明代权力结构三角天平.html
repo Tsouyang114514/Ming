@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>明代权力运作技术解码器</title>
+    <style>
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background-color: #f4f4f9; color: #333; max-width: 800px; margin: 40px auto; padding: 20px; }
+        .container { background-color: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #8b0000; }
+        .slider-group { margin-bottom: 20px; }
+        .slider-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="range"] { width: 100%; margin-bottom: 10px; }
+        .toggle-group { text-align: center; margin: 30px 0; }
+        .toggle-btn { padding: 10px 20px; margin: 0 10px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; background-color: #ddd; transition: 0.3s; }
+        .toggle-btn.active { background-color: #8b0000; color: white; }
+        .result-box { background-color: #f9f9f9; padding: 20px; border-left: 5px solid #8b0000; margin-top: 20px; font-size: 16px; line-height: 1.6; }
+        .status-bar { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 15px; color: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚖️ 明代权力运作技术解码器</h1>
+    <p style="text-align: center; color: #666;">滑动下方滑块，观察权力天平的倾斜与史官评价的转变</p>
+
+    <div class="status-bar">
+        <span id="emperor-status">皇权控制力：中等</span>
+        <span id="balance-status">权力天平：监阁平衡</span>
+    </div>
+
+    <div class="slider-group">
+        <label>👑 皇帝勤政程度 (决定权力中枢的稳定性)</label>
+        <input type="range" id="emperor" min="0" max="100" value="50">
+    </div>
+
+    <div class="slider-group">
+        <label>📜 行政正规化 (内阁票拟权、文官话语权)</label>
+        <input type="range" id="cabinet" min="0" max="100" value="50">
+    </div>
+
+    <div class="slider-group">
+        <label>🗡️ 非正式授权 (司礼监批红权、中旨频率)</label>
+        <input type="range" id="eunuch" min="0" max="100" value="50">
+    </div>
+
+    <div class="toggle-group">
+        <button class="toggle-btn active" id="view-moral" onclick="setPerspective('moral')">📖 传统道德视角</button>
+        <button class="toggle-btn" id="view-tech" onclick="setPerspective('tech')">⚙️ 现代技术视角</button>
+    </div>
+
+    <div class="result-box" id="result-text">
+        请滑动滑块开始模拟...
+    </div>
+</div>
+
+<script>
+    let currentPerspective = 'moral';
+
+    const empSlider = document.getElementById('emperor');
+    const cabSlider = document.getElementById('cabinet');
+    const eunSlider = document.getElementById('eunuch');
+    const resultText = document.getElementById('result-text');
+    const empStatus = document.getElementById('emperor-status');
+    const balStatus = document.getElementById('balance-status');
+
+    function setPerspective(type) {
+        currentPerspective = type;
+        document.getElementById('view-moral').classList.toggle('active', type === 'moral');
+        document.getElementById('view-tech').classList.toggle('active', type === 'tech');
+        updateSimulation();
+    }
+
+    function updateSimulation() {
+        const emp = parseInt(empSlider.value);
+        const cab = parseInt(cabSlider.value);
+        const eun = parseInt(eunSlider.value);
+
+        // 状态更新
+        if (emp > 75) empStatus.innerText = "皇权控制力：极强（乾纲独断）";
+        else if (emp < 25) empStatus.innerText = "皇权控制力：衰弱（大权旁落）";
+        else empStatus.innerText = "皇权控制力：中等（依赖制衡）";
+
+        if (cab > eun + 20) balStatus.innerText = "权力天平：向文官倾斜";
+        else if (eun > cab + 20) balStatus.innerText = "权力天平：向宦官倾斜";
+        else balStatus.innerText = "权力天平：监阁互制平衡";
+
+        // 生成评价文本
+        let output = "";
+
+        if (currentPerspective === 'moral') {
+            output = "<strong>【史官笔录（传统叙事）】：</strong><br>";
+            if (eun > 70 && emp < 50) {
+                output += "阉党乱政，蒙蔽圣聪！司礼监窃取大权，宰相六部皆为阉竖奉行之员。此乃大明之祸，国家之不幸！皆因阉人刑余之身，心术不正所致。";
+            } else if (cab > 70 && eun < 50) {
+                output += "众正盈朝，君明臣直。内阁群臣秉公票拟，尽心辅政，此乃太平盛世之象。";
+            } else if (emp > 80) {
+                output += "当今圣上英明神武，宵衣旰食。然严刑峻法，群臣战栗，望陛下多亲近儒臣，远避内侍。";
+            } else {
+                output += "朝局暗流涌动，内外廷勾心斗角。士大夫当以死谏君，清君侧之恶。";
+            }
+        } else {
+            output = "<strong>【学术剖析（技术视角）】：</strong><br>";
+            if (eun > 70 && emp < 50) {
+                output += "随着皇帝怠政，皇权为防止文官集团（内阁）垄断行政权，大幅增加了对司礼监的非正式授权（如频繁下达中旨）。这本质上是皇权通过‘政治代理人’实现权力穿透的技术补偿机制，而非单纯的道德败坏。";
+            } else if (cab > 70 && eun < 50) {
+                output += "常规行政程序（票拟）占据主导，‘监阁二元互制’的平衡被打破。文官集团成功压制了内廷势力，巩固了其作为政治主体的合法性与话语权。";
+            } else if (emp > 80) {
+                output += "高强度的勤政使得皇帝能够直接驾驭内外廷。此时司礼监完全回归‘誊写员’的技术属性，内阁也仅为秘书班子，高度集权的制度设计发挥到极致。";
+            } else {
+                output += "‘监阁互制’处于动态平衡。文官在史书中对宦官的攻击，实际上是体制内两个执行部门在权力交集处的制度性摩擦，被包装成了忠奸之辩。";
+            }
+        }
+        resultText.innerHTML = output;
+    }
+
+    empSlider.addEventListener('input', updateSimulation);
+    cabSlider.addEventListener('input', updateSimulation);
+    eunSlider.addEventListener('input', updateSimulation);
+    
+    // 初始化
+    updateSimulation();
+</script>
+</body>
+</html>
